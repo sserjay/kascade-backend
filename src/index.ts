@@ -2,6 +2,7 @@ import cors from "@elysia/cors";
 import { Elysia } from "elysia";
 import { authGuard } from "./plugins/auth-guard";
 import { openApiPlugin } from "./plugins/openapi";
+import { errorPlugin } from "./plugins/app-error";
 
 const PORT = Number(process.env.PORT) ?? 4000;
 
@@ -15,7 +16,7 @@ const app = new Elysia()
   .use(cors(corsConfig))
   .use(authGuard)
   .use(openApiPlugin)
-  .get("/", () => "Hello Elysia")
+  .use(errorPlugin)
   .listen(PORT);
 
 console.log(
