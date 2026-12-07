@@ -7,6 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum WorkspaceMemberRole {
+  ADMIN
+  MEMBER
+}
+
 model User {
   id            String    @id
   name          String
@@ -17,6 +22,10 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+
+  workspaces Workspace[] @relation("WorkspaceOwner")
+  
+  sharedWorkspaces WorkspaceMember[]
 
   @@unique([email])
   @@map("user")
@@ -68,4 +77,40 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Workspace {
+  id String @id @default(uuid())
+
+  name String
+  description String?
+
+  ownerId String
+  owner User @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  members WorkspaceMember[]
+
+  @@index([ownerId])
+  @@map("workspace")
+}
+
+model WorkspaceMember {
+  id String @id @default(uuid())
+  role WorkspaceMemberRole @default(MEMBER)
+
+  userId String
+  workspaceId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  joinedAt     DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("workspace_member")
 }
