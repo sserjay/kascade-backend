@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./prisma";
 import { openAPI } from "better-auth/plugins";
+import { workspaceService } from "../modules/workspace/service";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -21,6 +22,16 @@ export const auth = betterAuth({
   },
 
   plugins: [openAPI()],
+
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await workspaceService.createWorkspaceAfterSignUp(user.id);
+        },
+      },
+    },
+  },
 });
 
 let _schema: ReturnType<typeof auth.api.generateOpenAPISchema>;

@@ -3,6 +3,7 @@ import { Elysia } from "elysia";
 import { authGuard } from "./plugins/auth-guard";
 import { openApiPlugin } from "./plugins/openapi";
 import { errorPlugin } from "./plugins/app-error";
+import { workspaceModule } from "./modules/workspace";
 
 const PORT = Number(process.env.PORT) ?? 4000;
 
@@ -17,6 +18,7 @@ const app = new Elysia()
   .use(authGuard)
   .use(openApiPlugin)
   .use(errorPlugin)
+  .use(workspaceModule)
   .listen(PORT);
 
 console.log(
